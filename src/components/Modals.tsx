@@ -13,11 +13,63 @@ interface ReminderModalProps {
 }
 
 export function ReminderModal({ open, place, onClose, onConfirm, onClear }: ReminderModalProps) {
-  const [selectedId, setSelectedId] = useState(REMINDER_OPTIONS[0].id);
+  const [selectedId, setSelectedId] = useState<string>(REMINDER_OPTIONS[0].id);
+  const [customDate, setCustomDate] = useState('');
+  const [customTime, setCustomTime] = useState('11:00');
+  const [customNote, setCustomNote] = useState('');
 
   if (!open || !place) return null;
 
+  const isCustom = selectedId === 'custom';
   const selected = REMINDER_OPTIONS.find((o) => o.id === selectedId) ?? REMINDER_OPTIONS[0];
+
+  const formatCustomLabel = () => {
+    const trimmedNote = customNote.trim();
+    const parts: string[] = [];
+
+    if (customDate) {
+      const parsed = new Date(`${customDate}T00:00:00`);
+      if (!Number.isNaN(parsed.getTime())) {
+        parts.push(
+          parsed.toLocaleDateString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+          })
+        );
+      } else {
+        parts.push(customDate);
+      }
+    }
+
+    if (customTime) {
+      const [hStr, mStr] = customTime.split(':');
+      const h = Number(hStr);
+      const m = Number(mStr);
+      if (Number.isFinite(h) && Number.isFinite(m)) {
+        const period = h >= 12 ? 'PM' : 'AM';
+        const hour12 = h % 12 || 12;
+        parts.push(`${hour12}:${String(m).padStart(2, '0')} ${period}`);
+      } else {
+        parts.push(customTime);
+      }
+    }
+
+    const schedule = parts.join(', ');
+    if (trimmedNote && schedule) return `${trimmedNote} · ${schedule}`;
+    if (trimmedNote) return trimmedNote;
+    return schedule;
+  };
+
+  const canConfirm = !isCustom || Boolean(customDate || customTime || customNote.trim());
+
+  const handleConfirm = () => {
+    if (!canConfirm) return;
+    const label = isCustom ? formatCustomLabel() : selected.fullLabel;
+    if (label) {
+      onConfirm(label);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-[1px] flex flex-col justify-end lg:justify-center lg:items-center p-0 lg:p-4">
@@ -38,11 +90,12 @@ export function ReminderModal({ open, place, onClose, onConfirm, onClear }: Remi
         </div>
 
         <p className="text-xs sm:text-sm text-stone-600">
-          Select when you want ReelSaver to remind you about{' '}
+          Choose a preset or pick your own date and time for{' '}
           <strong className="text-ink">{place.title}</strong>:
         </p>
 
-        <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
+        {/* Quick presets */}
+        <div className="grid grid-cols-3 gap-2 text-center text-xs">
           {REMINDER_OPTIONS.map((opt) => {
             const active = selectedId === opt.id;
             return (
@@ -50,7 +103,7 @@ export function ReminderModal({ open, place, onClose, onConfirm, onClear }: Remi
                 key={opt.id}
                 type="button"
                 onClick={() => setSelectedId(opt.id)}
-                className={`p-3 rounded-lg border transition-all cursor-pointer ${
+                className={`p-2.5 rounded-lg border transition-all cursor-pointer ${
                   active
                     ? 'border-goldenrod bg-goldenrod-light'
                     : 'border-bordercard bg-alabaster hover:border-goldenrod'
@@ -63,11 +116,92 @@ export function ReminderModal({ open, place, onClose, onConfirm, onClear }: Remi
           })}
         </div>
 
+        {/* Custom date, time & note */}
+        <div
+          className={`rounded-lg border p-3.5 space-y-3 transition-all ${
+            isCustom ? 'border-goldenrod bg-goldenrod-light/40' : 'border-bordercard bg-alabaster'
+          }`}
+          onClick={() => setSelectedId('custom')}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-600">
+              Custom Date &amp; Time
+            </span>
+            {isCustom && (
+              <span className="text-[10px] font-mono font-bold text-[#9A7410]">Selected</span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label
+                htmlFor="reminder-custom-date"
+                className="block text-[10px] font-mono text-stone-500 mb-1"
+              >
+                Date
+              </label>
+              <input
+                id="reminder-custom-date"
+                type="date"
+                value={customDate}
+                onFocus={() => setSelectedId('custom')}
+                onChange={(e) => {
+                  setSelectedId('custom');
+                  setCustomDate(e.target.value);
+                }}
+                className="w-full px-2.5 py-2 text-xs font-mono bg-white border border-bordercard rounded-lg text-ink focus:outline-none focus:border-goldenrod"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="reminder-custom-time"
+                className="block text-[10px] font-mono text-stone-500 mb-1"
+              >
+                Time
+              </label>
+              <input
+                id="reminder-custom-time"
+                type="time"
+                value={customTime}
+                onFocus={() => setSelectedId('custom')}
+                onChange={(e) => {
+                  setSelectedId('custom');
+                  setCustomTime(e.target.value);
+                }}
+                className="w-full px-2.5 py-2 text-xs font-mono bg-white border border-bordercard rounded-lg text-ink focus:outline-none focus:border-goldenrod"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="reminder-custom-note"
+              className="block text-[10px] font-mono text-stone-500 mb-1"
+            >
+              Note (optional)
+            </label>
+            <input
+              id="reminder-custom-note"
+              type="text"
+              value={customNote}
+              onFocus={() => setSelectedId('custom')}
+              onChange={(e) => {
+                setSelectedId('custom');
+                setCustomNote(e.target.value);
+              }}
+              placeholder="e.g. Brunch with Sarah, Birthday dinner"
+              className="w-full px-2.5 py-2 text-xs font-sans bg-white border border-bordercard rounded-lg text-ink placeholder-stone-400 focus:outline-none focus:border-goldenrod"
+            />
+          </div>
+        </div>
+
         <div className="pt-1 flex flex-col gap-2">
           <button
             type="button"
-            onClick={() => onConfirm(selected.fullLabel)}
-            className="w-full min-h-[44px] py-2.5 bg-goldenrod hover:bg-[#C39218] text-white font-semibold text-xs sm:text-sm rounded-lg shadow-[2px_2px_0px_rgba(28,28,30,0.08)] cursor-pointer transition-colors"
+            disabled={!canConfirm}
+            onClick={handleConfirm}
+            className="w-full min-h-[44px] py-2.5 bg-goldenrod hover:bg-[#C39218] disabled:opacity-50 text-white font-semibold text-xs sm:text-sm rounded-lg shadow-[2px_2px_0px_rgba(28,28,30,0.08)] cursor-pointer transition-colors"
           >
             Confirm Reminder
           </button>

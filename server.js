@@ -83,6 +83,30 @@ async function fetchReelMetadata(sourceUrl, platform) {
     return empty;
   }
 }
+async function fetchImageAsInlineData(imageUrl) {
+  if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) return null;
+  try {
+    const res = await fetchWithTimeout(imageUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0",
+        Accept: "image/*"
+      }
+    });
+    if (!res.ok) return null;
+    const rawContentType = res.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
+    if (!rawContentType.startsWith("image/")) return null;
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) return null;
+    return {
+      inlineData: {
+        mimeType: rawContentType,
+        data: buffer.toString("base64")
+      }
+    };
+  } catch {
+    return null;
+  }
+}
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
@@ -126,7 +150,8 @@ async function startServer() {
       }
       const fetched = sourceUrl ? await fetchReelMetadata(sourceUrl, platform) : { title: "", description: "", author: "", thumbnail: "" };
       const combinedText = [rawText, fetched.title, fetched.description].filter(Boolean).join("\n").trim();
-      if (!combinedText) {
+      const imagePart = fetched.thumbnail ? await fetchImageAsInlineData(fetched.thumbnail) : null;
+      if (!combinedText && !imagePart) {
         res.json({
           place: {
             title: `Saved ${platform}`,
@@ -138,7 +163,7 @@ async function startServer() {
             gps: "",
             confidence: "\u2014",
             creatorHandle: fetched.author,
-            notes: `Saved directly from ${platform}. Instagram/TikTok hid the caption from automated preview \u2014 tap to add the place name or notes.`,
+            notes: `Saved directly from ${platform}. Instagram/TikTok hid the caption and image from automated preview \u2014 tap to add the place name or notes.`,
             rating: "",
             source: `Saved from ${platform}`,
             reelUrl: sourceUrl,
@@ -152,8 +177,9 @@ async function startServer() {
         `Extract the primary travel place featured in this saved ${platform}.`,
         sourceUrl ? `URL: ${sourceUrl}` : "",
         fetched.author ? `Creator: ${fetched.author}` : "",
-        `Caption / Metadata:
-${combinedText}`,
+        combinedText ? `Caption / Metadata:
+${combinedText}` : "Caption / Metadata: (none provided \u2014 carefully analyze the attached image for text overlays, storefront signs, menus, dish names, addresses, or location tags).",
+        imagePart ? "An image preview from the post/reel is attached. Read any text visible inside the image and combine it with the caption to identify the exact place." : "",
         "",
         "Return ONLY a valid JSON object matching this exact schema (no markdown code fences):",
         JSON.stringify(
@@ -175,11 +201,12 @@ ${combinedText}`,
           2
         )
       ].filter(Boolean).join("\n");
+      const contents = imagePart ? [imagePart, { text: prompt }] : prompt;
       const response = await ai.models.generateContent({
         model: DEFAULT_MODEL,
-        contents: prompt,
+        contents,
         config: {
-          systemInstruction: "You are ReelSaver, an archival travel journal extraction assistant. Given a saved social media reel caption, description, or metadata, extract the single primary real-world venue or destination. Never invent a random unrelated place. Pick the closest category from: Cafe, Food, Stay, Shopping. Output valid JSON only.",
+          systemInstruction: "You are ReelSaver, an archival travel journal extraction assistant. Given a saved social media reel/post caption, metadata, and/or attached image, extract the single primary real-world venue or destination. Carefully read any text overlays, storefront signage, menus, or location stickers in the image when present. Never invent a random unrelated place. Pick the closest category from: Cafe, Food, Stay, Shopping. Output valid JSON only.",
           responseMimeType: "application/json"
         }
       });

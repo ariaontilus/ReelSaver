@@ -114,6 +114,42 @@ async function fetchReelMetadata(sourceUrl: string, platform: 'Instagram Reel' |
   }
 }
 
+interface InlineImagePart {
+  inlineData: {
+    mimeType: string;
+    data: string;
+  };
+}
+
+async function fetchImageAsInlineData(imageUrl: string): Promise<InlineImagePart | null> {
+  if (!imageUrl || !/^https?:\/\//i.test(imageUrl)) return null;
+  try {
+    const res = await fetchWithTimeout(imageUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0',
+        Accept: 'image/*',
+      },
+    });
+    if (!res.ok) return null;
+
+    const rawContentType = res.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ?? '';
+    if (!rawContentType.startsWith('image/')) return null;
+
+    const buffer = Buffer.from(await res.arrayBuffer());
+    // Skip empty or oversized images (> 5 MB)
+    if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) return null;
+
+    return {
+      inlineData: {
+        mimeType: rawContentType,
+        data: buffer.toString('base64'),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
@@ -166,11 +202,16 @@ async function startServer() {
       }
 
       // Fetch real caption/title/thumbnail automatically from TikTok oEmbed or OpenGraph tags
-      const fetched = sourceUrl ? await fetchReelMetadata(sourceUrl, platform) : { title: '', description: '', author: '', thumbnail: '' };
+      const fetched = sourceUrl
+        ? await fetchReelMetadata(sourceUrl, platform)
+        : { title: '', description: '', author: '', thumbnail: '' };
       const combinedText = [rawText, fetched.title, fetched.description].filter(Boolean).join('\n').trim();
 
-      // If we got ZERO text besides a bare URL, save it honestly without hallucinating a fake venue!
-      if (!combinedText) {
+      // Download thumbnail/post image for Gemini Vision (reads text overlays, signs, menus, etc.)
+      const imagePart = fetched.thumbnail ? await fetchImageAsInlineData(fetched.thumbnail) : null;
+
+      // If we got ZERO text AND ZERO image besides a bare URL, save it honestly without hallucinating!
+      if (!combinedText && !imagePart) {
         res.json({
           place: {
             title: `Saved ${platform}`,
@@ -182,7 +223,7 @@ async function startServer() {
             gps: '',
             confidence: '—',
             creatorHandle: fetched.author,
-            notes: `Saved directly from ${platform}. Instagram/TikTok hid the caption from automated preview — tap to add the place name or notes.`,
+            notes: `Saved directly from ${platform}. Instagram/TikTok hid the caption and image from automated preview — tap to add the place name or notes.`,
             rating: '',
             source: `Saved from ${platform}`,
             reelUrl: sourceUrl,
@@ -198,7 +239,12 @@ async function startServer() {
         `Extract the primary travel place featured in this saved ${platform}.`,
         sourceUrl ? `URL: ${sourceUrl}` : '',
         fetched.author ? `Creator: ${fetched.author}` : '',
-        `Caption / Metadata:\n${combinedText}`,
+        combinedText
+          ? `Caption / Metadata:\n${combinedText}`
+          : 'Caption / Metadata: (none provided — carefully analyze the attached image for text overlays, storefront signs, menus, dish names, addresses, or location tags).',
+        imagePart
+          ? 'An image preview from the post/reel is attached. Read any text visible inside the image and combine it with the caption to identify the exact place.'
+          : '',
         '',
         'Return ONLY a valid JSON object matching this exact schema (no markdown code fences):',
         JSON.stringify(
@@ -223,12 +269,14 @@ async function startServer() {
         .filter(Boolean)
         .join('\n');
 
+      const contents = imagePart ? [imagePart, { text: prompt }] : prompt;
+
       const response = await ai.models.generateContent({
         model: DEFAULT_MODEL,
-        contents: prompt,
+        contents,
         config: {
           systemInstruction:
-            'You are ReelSaver, an archival travel journal extraction assistant. Given a saved social media reel caption, description, or metadata, extract the single primary real-world venue or destination. Never invent a random unrelated place. Pick the closest category from: Cafe, Food, Stay, Shopping. Output valid JSON only.',
+            'You are ReelSaver, an archival travel journal extraction assistant. Given a saved social media reel/post caption, metadata, and/or attached image, extract the single primary real-world venue or destination. Carefully read any text overlays, storefront signage, menus, or location stickers in the image when present. Never invent a random unrelated place. Pick the closest category from: Cafe, Food, Stay, Shopping. Output valid JSON only.',
           responseMimeType: 'application/json',
         },
       });
