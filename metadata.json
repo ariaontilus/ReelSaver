@@ -1,0 +1,6 @@
+{
+  "name": "ReelSaver",
+  "description": "Cinematic Archival Travel Journal — turn saved Instagram and TikTok travel reels into a categorized place tracker, interactive map, and visit journal with AI auto-extraction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

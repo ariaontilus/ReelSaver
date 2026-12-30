@@ -1,0 +1,1758 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>ReelSaver - Cinematic Archival Travel Journal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Bodoni Moda"', 'Newsreader', 'Playfair Display', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F9F9F6',
+            ink: '#1C1C1E',
+            terracotta: '#C05746',
+            'terracotta-dark': '#A34333',
+            'terracotta-light': '#FDF3F1',
+            sage: '#8A9A86',
+            'sage-dark': '#5D6E59',
+            'sage-light': '#EBF0EA',
+            goldenrod: '#DAA520',
+            'goldenrod-light': '#FEF9E7',
+            bordercard: '#E5E5EA',
+          },
+          borderRadius: {
+            'DEFAULT': '8px',
+            'lg': '8px',
+            'xl': '12px',
+            '2xl': '16px',
+            'full': '9999px',
+          },
+          boxShadow: {
+            'tactile': '2px 2px 0px rgba(28, 28, 30, 0.08)',
+            'tactile-pressed': '0px 0px 0px rgba(28, 28, 30, 0.08)',
+            'tactile-lg': '3px 3px 0px rgba(28, 28, 30, 0.12)',
+            'dock': '3px 3px 0px rgba(28, 28, 30, 0.12), 0 8px 24px rgba(0,0,0,0.06)',
+          }
+        }
+      }
+    }
+</script>
+<style>
+    /* Ruled paper background for journal notes */
+    .ruled-paper {
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(transparent, transparent 27px, #EAEAE6 28px);
+      line-height: 28px;
+    }
+    /* Hide scrollbars for clean physical look */
+    ::-webkit-scrollbar { display: none; }
+    * { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Map grid visual */
+    .map-grid {
+      background-color: #F4F4EE;
+      background-image: 
+        radial-gradient(#D6D6CC 1.5px, transparent 1.5px),
+        linear-gradient(to right, #ECECE4 1px, transparent 1px),
+        linear-gradient(to bottom, #ECECE4 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+    }
+
+    /* Strikethrough completed animation */
+    .strike-text {
+      text-decoration: line-through;
+      color: #8E8E93 !important;
+      transition: all 0.3s ease;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .animate-shimmer {
+      animation: shimmer 1.8s infinite linear;
+    }
+</style>
+</head>
+<body class="bg-[#F2F0EB] text-ink antialiased min-h-screen flex flex-col justify-between items-center p-3 sm:p-6 font-sans select-none">
+<!-- Desktop Presentation Bar -->
+
+<!-- iPhone 16 Pro Frame Container -->
+<main class="relative w-full max-w-[393px] h-[844px] sm:h-[852px] bg-alabaster overflow-hidden shadow-2xl rounded-[46px] border-[7px] border-[#222224] flex flex-col justify-between shrink-0">
+<!-- iOS Dynamic Island & Status Bar -->
+<div class="absolute top-0 left-0 right-0 z-50 pt-2.5 px-6 flex justify-between items-center pointer-events-none">
+<span class="text-xs font-semibold tracking-tight text-ink font-sans">9:41</span>
+<!-- Dynamic Island pill -->
+<div class="w-24 h-6 bg-black rounded-full flex items-center justify-center space-x-1.5 shadow-sm">
+<div class="w-2.5 h-2.5 rounded-full bg-[#1C1C1E] border border-stone-800"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-emerald-500/40 animate-pulse"></div>
+</div>
+<div class="flex items-center space-x-1.5 text-ink">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L12 22l7.03-4.39C20.26 16.07 21 14.12 21 12c0-4.97-4.03-9-9-9z"></path></svg>
+<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z"></path></svg>
+<div class="w-5 h-2.5 border border-ink rounded-sm p-0.5 flex items-center"><div class="h-full w-full bg-ink rounded-xs"></div></div>
+</div>
+</div>
+<!-- TOAST NOTIFICATION: Tactile Card Banner -->
+<div class="absolute top-12 left-4 right-4 z-50 transition-all duration-300 ease-out transform pointer-events-none -translate-y-28 opacity-0" id="toast-notification">
+<div class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile-lg flex items-center space-x-3">
+<div class="w-8 h-8 rounded-lg bg-sage text-white flex items-center justify-center font-serif text-sm font-bold shadow-tactile shrink-0" id="toast-icon-wrap">✓</div>
+<div class="flex-1 min-w-0">
+<p class="text-[10px] uppercase font-mono tracking-wider text-stone-500 font-semibold" id="toast-subtext">ReelSaver Journal</p>
+<p class="text-xs font-serif font-bold text-ink truncate" id="toast-text">Signed in as Aki Kuroda</p>
+</div>
+<span class="w-2 h-2 rounded-full bg-sage animate-ping"></span>
+</div>
+</div>
+<!-- MAIN APP SCREEN ROUTER -->
+<div class="relative flex-1 w-full overflow-hidden mt-9">
+<!-- ==============================================
+     SIMULATION MODAL: NATIVE REEL SIMULATION
+     ============================================== -->
+<div class="hidden absolute inset-0 z-40 flex flex-col justify-between bg-black text-white transition-opacity duration-300" id="view-native-reel">
+<div class="relative flex-1 bg-stone-900 overflow-hidden flex flex-col justify-end p-5">
+<img alt="Reel Video Footage" class="absolute inset-0 w-full h-full object-cover opacity-60" src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo">
+<div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+<!-- Reel Overlay UI -->
+<div class="relative z-10 space-y-2.5 mb-24">
+<div class="flex items-center space-x-2">
+<div class="w-8 h-8 rounded-full border border-white/40 overflow-hidden">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo">
+</div>
+<span class="text-xs font-semibold">@tokyocafefinder</span>
+<button class="text-[9px] uppercase tracking-wider font-bold border border-white/70 px-2 py-0.5 rounded-full">Follow</button>
+</div>
+<p class="text-xs text-stone-200 line-clamp-2 leading-relaxed font-sans">
+  Found this hidden kissaten in Omotesando! Hand-poured artisanal roast and seasonal kashi. Best kept secret in Tokyo ☕️✨
+</p>
+</div>
+<!-- Share Sheet Modal Bottom -->
+<div class="absolute inset-x-0 bottom-0 z-40 bg-[#1C1C1E] border-t border-stone-800 rounded-t-[26px] p-5 pb-8 shadow-2xl">
+<div class="w-9 h-1 bg-stone-600 rounded-full mx-auto mb-4"></div>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center space-x-3">
+<div class="w-9 h-9 rounded-lg overflow-hidden border border-stone-700">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo">
+</div>
+<div>
+<p class="text-xs font-semibold text-white">Instagram Reel</p>
+<p class="text-[10px] text-stone-400 font-mono">instagram.com/reel/C8x9Kl...</p>
+</div>
+</div>
+<button class="w-7 h-7 rounded-full bg-stone-800 text-stone-300 flex items-center justify-center text-xs" onclick="closeNativeReelModal()">✕</button>
+</div>
+<p class="text-[10px] uppercase font-mono tracking-wider text-stone-400 font-semibold mb-3">Send to ReelSaver</p>
+<div class="grid grid-cols-4 gap-3 text-center">
+<button class="flex flex-col items-center p-2 rounded-xl bg-stone-800 hover:bg-stone-700 transition-colors border border-terracotta/40" onclick="completeShareSheetImport()">
+<div class="w-11 h-11 rounded-xl bg-terracotta text-white flex items-center justify-center font-serif text-xl font-bold shadow-md">
+  R
+</div>
+<span class="text-[10px] font-semibold text-white mt-1.5">ReelSaver</span>
+<span class="text-[8px] text-terracotta font-medium">Extract Place</span>
+</button>
+<div class="flex flex-col items-center p-2 opacity-40">
+<div class="w-11 h-11 rounded-xl bg-stone-700 text-white flex items-center justify-center text-base">💬</div>
+<span class="text-[10px] text-stone-300 mt-1.5">Messages</span>
+</div>
+<div class="flex flex-col items-center p-2 opacity-40">
+<div class="w-11 h-11 rounded-xl bg-stone-700 text-white flex items-center justify-center text-base">📱</div>
+<span class="text-[10px] text-stone-300 mt-1.5">WhatsApp</span>
+</div>
+<div class="flex flex-col items-center p-2 opacity-40">
+<div class="w-11 h-11 rounded-xl bg-stone-700 text-white flex items-center justify-center text-base">📋</div>
+<span class="text-[10px] text-stone-300 mt-1.5">Copy Link</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ==============================================
+     VIEW 1: SPLASH & AUTHENTICATION (ENTRY STATE)
+     ============================================== -->
+<section class="absolute inset-0 z-30 flex flex-col justify-between bg-alabaster px-6 pt-12 pb-8 transition-opacity duration-300 opacity-0 pointer-events-none hidden" id="view-splash">
+<div class="flex flex-col items-center text-center mt-6">
+<div class="w-14 h-14 rounded-lg bg-terracotta text-white flex items-center justify-center font-serif font-bold text-3xl shadow-tactile-lg mb-4">
+  R
+</div>
+<span class="text-[10px] font-mono tracking-widest text-stone-500 uppercase font-bold">Curated Travel Engine</span>
+<h1 class="text-3xl sm:text-4xl font-serif font-bold text-ink tracking-tight mt-1">ReelSaver</h1>
+<p class="text-xs text-stone-600 mt-1.5 max-w-[270px] font-sans leading-relaxed">Curated Travel Engine • Cinematic Archival Journal. Transform video saves into actionable itineraries.</p>
+</div>
+<!-- Auth Card -->
+<div class="bg-white border border-bordercard rounded-lg p-5 shadow-tactile space-y-3.5 my-auto">
+<div>
+<label class="block text-[10px] font-mono uppercase tracking-wider text-stone-500 font-semibold mb-1">Email Address</label>
+<input class="w-full px-3 py-2 text-xs bg-alabaster border border-bordercard rounded-lg font-sans text-ink focus:outline-none focus:border-terracotta" id="auth-email-input" placeholder="curator@reelsaver.app" type="email" value="aki.kuroda@archival.jp" fdprocessedid="rce20c">
+</div>
+<div>
+<label class="block text-[10px] font-mono uppercase tracking-wider text-stone-500 font-semibold mb-1">Password</label>
+<input class="w-full px-3 py-2 text-xs bg-alabaster border border-bordercard rounded-lg font-sans text-ink focus:outline-none focus:border-terracotta" id="auth-password-input" placeholder="••••••••••••" type="password" value="secret-tokyo-pass" fdprocessedid="ojd5x5">
+</div>
+<div class="pt-2 space-y-2">
+<button class="w-full py-2.5 bg-terracotta hover:bg-terracotta-dark text-white rounded-lg font-semibold text-xs shadow-tactile active:translate-y-0.5 transition-all flex items-center justify-center space-x-1.5" onclick="performLogin()" fdprocessedid="wi3yz">
+<span>Sign In to Journal →</span>
+</button>
+<button class="w-full py-2 bg-white hover:bg-stone-50 text-stone-700 border border-bordercard rounded-lg font-semibold text-xs shadow-tactile active:translate-y-0.5 transition-all" onclick="performLogin()" fdprocessedid="rhkzd4">
+  Create Free Account
+</button>
+</div>
+</div>
+<!-- Footer preview badge -->
+<div class="text-center">
+<button class="text-[11px] font-mono text-terracotta hover:underline font-semibold" onclick="performLogin()" fdprocessedid="o782r">
+  Quick Preview as Guest Curator →
+</button>
+</div>
+</section>
+<!-- ==============================================
+     VIEW 2: AI INBOX (AUTO-CATEGORIZATION FEED)
+     ============================================== -->
+<section class="absolute inset-0 z-10 flex flex-col bg-alabaster overflow-hidden" id="view-inbox">
+<!-- Header -->
+<div class="px-5 pt-3 pb-3 border-b border-bordercard bg-white/95 sticky top-0 z-20">
+<div class="flex items-center justify-between">
+
+<span class="px-2.5 py-0.5 text-[11px] font-semibold bg-terracotta text-white rounded-full shadow-tactile" id="inbox-pending-badge">3 Pending</span>
+</div>
+<h1 class="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight mt-1">Recent Saves</h1>
+<p class="text-xs text-stone-600 mt-0.5 font-sans">System auto-extracted &amp; tagged.</p>
+</div>
+<!-- Inbox List Container -->
+<div class="flex-1 overflow-y-auto px-4 py-4 space-y-3 pb-28" id="inbox-card-container">
+<!-- Loading State Simulation Card -->
+<div class="relative overflow-hidden bg-white border border-bordercard rounded-lg p-3 shadow-tactile" id="ai-extracting-banner">
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-terracotta/5 to-transparent w-full animate-shimmer pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-6 h-6 rounded-full bg-terracotta-light text-terracotta flex items-center justify-center text-xs animate-spin font-bold">✨</div>
+<div>
+<p class="text-xs font-serif font-bold text-ink">Analyzing new Instagram Reel...</p>
+<p class="text-[10px] text-stone-500 font-mono">Extracting location &amp; category via Archival AI</p>
+</div>
+</div>
+<button class="px-2 py-1 bg-alabaster hover:bg-stone-100 border border-bordercard rounded text-[9px] font-mono font-bold text-terracotta shadow-tactile active:scale-95 transition-all shrink-0" onclick="simulateAIExtractionProcess()" fdprocessedid="2hu99">
+      + Ingest Demo Reel
+    </button>
+</div>
+<div class="w-full bg-stone-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+<div class="bg-terracotta h-full rounded-full transition-all duration-700" id="ai-extract-progress" style="width: 72%;"></div>
+</div>
+</div>
+<!-- Dynamic Processed Cards injected via renderInbox() -->
+<div class="space-y-3" id="inbox-processed-items-list">
+        <div id="inbox-item-place-omotesando" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile transition-all duration-300">
+          <div class="flex space-x-3">
+            <div onclick="openPlaceDetailSheet('place-omotesando')" class="w-20 h-20 rounded-lg overflow-hidden border border-bordercard shrink-0 bg-stone-100 cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo" alt="Omotesando Koffee" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-1.5 text-[9px] font-mono text-stone-500 truncate">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>Saved from Instagram Reel</span>
+                  </div>
+                  <!-- Prominent AI Auto-Tag Pill -->
+                  <span class="px-2 py-0.5 bg-terracotta-light text-terracotta border border-terracotta/20 rounded-full text-[9px] font-mono font-bold shrink-0">
+                    ✨ ☕️ Cafe
+                  </span>
+                </div>
+                <h3 onclick="openPlaceDetailSheet('place-omotesando')" class="text-sm font-serif font-bold text-ink truncate mt-0.5 cursor-pointer hover:text-terracotta transition-colors">
+                  Omotesando Koffee
+                </h3>
+                <p class="text-[10px] text-stone-500 truncate">4-15-3 Jingumae, Shibuya-ku, Tokyo, Japan</p>
+              </div>
+
+              <!-- Segmented Pill Action: Keep in Tracker | Discard -->
+              <div class="inline-flex rounded-lg border border-bordercard p-0.5 bg-alabaster shadow-tactile mt-2 self-start">
+                <button onclick="keepInTracker('place-omotesando', event)" class="px-2.5 py-1 text-[10px] font-semibold bg-white text-ink hover:text-terracotta rounded shadow-xs transition-colors flex items-center space-x-1" fdprocessedid="urgvq">
+                  <span>Keep in Tracker</span>
+                  <span class="text-[10px] text-sage font-bold">✓</span>
+                </button>
+                <button onclick="discardInboxItem('place-omotesando', event)" class="px-2.5 py-1 text-[10px] font-medium text-stone-400 hover:text-red-500 transition-colors" fdprocessedid="tcc3jl">
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div id="inbox-item-place-trattoria" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile transition-all duration-300">
+          <div class="flex space-x-3">
+            <div onclick="openPlaceDetailSheet('place-trattoria')" class="w-20 h-20 rounded-lg overflow-hidden border border-bordercard shrink-0 bg-stone-100 cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjTQuPHEhNeRAKB1AUWSDJhMWHnH_J2u4_2VnhJ8AnNVGhDP5AHWu0DnyyXwA3-fXp600Wi4nCsNeqvi_iyyI5k780ldWaufxu32OgtJGLDARM2ojbCxRQrwQWqTYDW1HZM1icMzkzd6FohB0PizM7cftHTrRgIwP5FgeGkclC08rtUMVyr9vik_t7WKXAjQg8WD8AZP7yS7vZezIPp7cRWFwzAk1Tqh-ZkLo6SsqH" alt="Trattoria Da Enzo" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-1.5 text-[9px] font-mono text-stone-500 truncate">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>Saved from Instagram Reel</span>
+                  </div>
+                  <!-- Prominent AI Auto-Tag Pill -->
+                  <span class="px-2 py-0.5 bg-terracotta-light text-terracotta border border-terracotta/20 rounded-full text-[9px] font-mono font-bold shrink-0">
+                    ✨ 🍝 Food
+                  </span>
+                </div>
+                <h3 onclick="openPlaceDetailSheet('place-trattoria')" class="text-sm font-serif font-bold text-ink truncate mt-0.5 cursor-pointer hover:text-terracotta transition-colors">
+                  Trattoria Da Enzo
+                </h3>
+                <p class="text-[10px] text-stone-500 truncate">Via dei Vascellari 29, Trastevere, Rome, Italy</p>
+              </div>
+
+              <!-- Segmented Pill Action: Keep in Tracker | Discard -->
+              <div class="inline-flex rounded-lg border border-bordercard p-0.5 bg-alabaster shadow-tactile mt-2 self-start">
+                <button onclick="keepInTracker('place-trattoria', event)" class="px-2.5 py-1 text-[10px] font-semibold bg-white text-ink hover:text-terracotta rounded shadow-xs transition-colors flex items-center space-x-1" fdprocessedid="1n0fij">
+                  <span>Keep in Tracker</span>
+                  <span class="text-[10px] text-sage font-bold">✓</span>
+                </button>
+                <button onclick="discardInboxItem('place-trattoria', event)" class="px-2.5 py-1 text-[10px] font-medium text-stone-400 hover:text-red-500 transition-colors" fdprocessedid="pbpfc">
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div id="inbox-item-place-beniya" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile transition-all duration-300">
+          <div class="flex space-x-3">
+            <div onclick="openPlaceDetailSheet('place-beniya')" class="w-20 h-20 rounded-lg overflow-hidden border border-bordercard shrink-0 bg-stone-100 cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTihjSU3tJ7BAp0Df2A21zhIiSBcQKKKrw7rSXYcPZXRExA7KFCtpDSgcubC7ic2RXkolcD8qMv_YIvlNEFg2nYhe0QaF6qmsVpUMXuV51Vbvh2dmY2RUxyDfd-hVJzA1o70qAP99JcwrqGeIS2xPGsAmf5-uGCu-4x1SIfaBlqzCPETb5_QCs00zyaoRJa4S72p20Al-pRIvgsLK52-NZ0_NwUaiOrytRxpnDkMlF" alt="Beniya Mukayu Ryokan" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-1.5 text-[9px] font-mono text-stone-500 truncate">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>Saved from Instagram Reel</span>
+                  </div>
+                  <!-- Prominent AI Auto-Tag Pill -->
+                  <span class="px-2 py-0.5 bg-terracotta-light text-terracotta border border-terracotta/20 rounded-full text-[9px] font-mono font-bold shrink-0">
+                    ✨ 🏨 Stay
+                  </span>
+                </div>
+                <h3 onclick="openPlaceDetailSheet('place-beniya')" class="text-sm font-serif font-bold text-ink truncate mt-0.5 cursor-pointer hover:text-terracotta transition-colors">
+                  Beniya Mukayu Ryokan
+                </h3>
+                <p class="text-[10px] text-stone-500 truncate">Yamashiro Onsen, Kaga, Ishikawa, Japan</p>
+              </div>
+
+              <!-- Segmented Pill Action: Keep in Tracker | Discard -->
+              <div class="inline-flex rounded-lg border border-bordercard p-0.5 bg-alabaster shadow-tactile mt-2 self-start">
+                <button onclick="keepInTracker('place-beniya', event)" class="px-2.5 py-1 text-[10px] font-semibold bg-white text-ink hover:text-terracotta rounded shadow-xs transition-colors flex items-center space-x-1" fdprocessedid="ehqhi5">
+                  <span>Keep in Tracker</span>
+                  <span class="text-[10px] text-sage font-bold">✓</span>
+                </button>
+                <button onclick="discardInboxItem('place-beniya', event)" class="px-2.5 py-1 text-[10px] font-medium text-stone-400 hover:text-red-500 transition-colors" fdprocessedid="oe2bo">
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+</div>
+</section>
+<!-- ==============================================
+     VIEW 3: PROGRESS TRACKER (TAB: TRACKER)
+     ============================================== -->
+<section class="absolute inset-0 z-10 flex flex-col bg-alabaster overflow-hidden hidden" id="view-tracker">
+<!-- Tracker Header -->
+<div class="px-5 pt-3 pb-2 border-b border-bordercard bg-white/95 sticky top-0 z-20">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-mono font-bold tracking-widest text-stone-500 uppercase">Journal Progress</span>
+
+</div>
+<h1 class="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight mt-0.5">My Places</h1>
+<!-- Global Interactive Progress Card -->
+<div class="mt-2.5 bg-white border border-bordercard rounded-lg p-3 shadow-tactile">
+<div class="flex items-center justify-between">
+<span class="text-xs font-serif font-bold text-ink" id="tracker-stats-text">12 of 45 places visited</span>
+<span class="text-xs font-mono font-bold text-sage-dark" id="tracker-percentage">27% Complete</span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-2 bg-[#F0F0EC] rounded-full mt-2 overflow-hidden border border-bordercard/80">
+<div class="h-full bg-sage transition-all duration-500 rounded-full" id="tracker-progress-fill" style="width: 27%"></div>
+</div>
+</div>
+<!-- Horizontal Scrolling Category Filter Pills -->
+<div class="flex items-center space-x-1.5 overflow-x-auto pt-2.5 pb-1 border-b border-bordercard/60">
+<button class="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-white border border-bordercard text-stone-600 hover:text-ink whitespace-nowrap transition-colors" id="cat-filter-all" onclick="filterTrackerCategory('all')" fdprocessedid="1633ut">
+    All
+  </button>
+<button class="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-white border border-bordercard text-stone-600 hover:text-ink whitespace-nowrap transition-colors" id="cat-filter-cafe" onclick="filterTrackerCategory('☕️ Cafe')" fdprocessedid="jtib0m">
+    ☕️ Cafes
+  </button>
+<button class="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-white border border-bordercard text-stone-600 hover:text-ink whitespace-nowrap transition-colors" id="cat-filter-food" onclick="filterTrackerCategory('🍝 Food')" fdprocessedid="ws7xpb">
+    🍝 Food
+  </button>
+<button class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-terracotta text-white shadow-tactile whitespace-nowrap transition-colors" id="cat-filter-stay" onclick="filterTrackerCategory('🏨 Stay')" fdprocessedid="cw5ke">
+    🏨 Stays
+  </button>
+<button class="px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-white border border-bordercard text-stone-600 hover:text-ink whitespace-nowrap transition-colors" id="cat-filter-shop" onclick="filterTrackerCategory('🛍️ Shopping')" fdprocessedid="fltsva">
+    🛍️ Shopping
+  </button>
+</div>
+<!-- Sub-Navigation Underline Tabs: [To-Do] | [Reminders] | [Visited] -->
+<div class="flex items-center space-x-6 border-b border-bordercard/80 mt-2 text-xs font-medium text-stone-500">
+<button class="pb-2 font-bold text-ink border-b-2 border-terracotta flex items-center space-x-1.5 transition-colors" id="subtab-todo" onclick="switchTrackerSubTab('todo')" fdprocessedid="fwh1ss">
+<span>To-Do</span>
+<span class="text-[10px] font-mono bg-stone-100 text-stone-700 px-1.5 py-0.2 rounded-full" id="todo-count-pill">1</span>
+</button>
+<button class="pb-2 hover:text-ink flex items-center space-x-1.5 transition-colors border-b-2 border-transparent" id="subtab-reminders" onclick="switchTrackerSubTab('reminders')" fdprocessedid="q0qlr9">
+<span>Reminders</span>
+<span class="text-[10px] font-mono bg-goldenrod-light text-goldenrod px-1.5 py-0.2 rounded-full font-bold" id="reminder-count-pill">1</span>
+</button>
+<button class="pb-2 hover:text-ink flex items-center space-x-1.5 transition-colors border-b-2 border-transparent" id="subtab-visited" onclick="switchTrackerSubTab('visited')" fdprocessedid="9cl5ao">
+<span>Visited</span>
+<span class="text-[10px] font-mono bg-sage-light text-sage-dark px-1.5 py-0.2 rounded-full font-bold" id="visited-count-pill">12</span>
+</button>
+</div>
+</div>
+<!-- Tracker Sub-Views Container -->
+<div class="flex-1 overflow-y-auto px-4 py-3.5 pb-28 space-y-3" id="tracker-subviews-container">
+            <div class="text-center py-10 px-4 border border-dashed border-bordercard rounded-lg bg-white">
+              <p class="text-xs text-stone-500">No pending To-Do items in this category.</p>
+              <button onclick="switchMainDockTab('inbox')" class="mt-2 text-xs text-terracotta font-semibold hover:underline" fdprocessedid="vp91um">Check AI Inbox for incoming saves →</button>
+            </div>
+          </div>
+</section>
+<!-- ==============================================
+     VIEW 5: THE MAP VIEW (TAB: MAP)
+     ============================================== -->
+<section class="absolute inset-0 z-10 flex flex-col bg-alabaster overflow-hidden hidden" id="view-map">
+<!-- Top Search and Filter Bar -->
+<div class="px-4 pt-3 pb-2.5 bg-white border-b border-bordercard z-20 shadow-tactile space-y-2">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-stone-400 text-sm">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 bg-alabaster border border-bordercard rounded-lg text-xs font-sans placeholder-stone-400 focus:outline-none focus:border-terracotta" placeholder="Search saved places &amp; tags..." type="text" fdprocessedid="jl0eho">
+<span class="absolute right-2.5 text-[10px] font-mono text-stone-400 uppercase">Tokyo • Rome</span>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center space-x-1.5 text-[11px] font-medium text-stone-600">
+<button class="px-3 py-0.5 rounded-full bg-terracotta text-white font-semibold shadow-tactile" id="map-pill-all" onclick="filterMapSelection('all')" fdprocessedid="tjklitj">All Places</button>
+<button class="px-3 py-0.5 rounded-full bg-alabaster border border-bordercard text-stone-600 hover:text-ink" id="map-pill-todo" onclick="filterMapSelection('todo')" fdprocessedid="vzkmy">To-Do Only</button>
+<button class="px-3 py-0.5 rounded-full bg-alabaster border border-bordercard text-stone-600 hover:text-ink" id="map-pill-visited" onclick="filterMapSelection('visited')" fdprocessedid="2b21a9">Visited Only</button>
+</div>
+</div>
+<!-- Map Canvas with Architectural Grid and Pins -->
+<div class="relative flex-1 map-grid overflow-hidden">
+<!-- Stylized road & typography overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-45">
+<svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<path d="M-10,140 Q130,200 240,120 T420,160" fill="none" stroke="#D3D3C8" stroke-linecap="round" stroke-width="14"></path>
+<path d="M70,-10 Q90,260 190,390 T240,620" fill="none" stroke="#E0E0D8" stroke-width="9"></path>
+<path d="M140,420 Q280,360 420,430" fill="none" stroke="#E0E0D8" stroke-width="7"></path>
+<text fill="#8E8E82" font-family="Bodoni Moda" font-size="13" font-style="italic" x="55" y="85">Shibuya</text>
+<text fill="#8E8E82" font-family="Bodoni Moda" font-size="13" font-style="italic" x="200" y="200">Aoyama</text>
+<text fill="#8E8E82" font-family="Bodoni Moda" font-size="13" font-style="italic" x="90" y="440">Roppongi</text>
+<text fill="#8E8E82" font-family="Bodoni Moda" font-size="13" font-style="italic" x="250" y="320">Trastevere</text>
+<text fill="#8E8E82" font-family="Bodoni Moda" font-size="12" font-style="italic" x="260" y="490">Kaga Onsen</text>
+</svg>
+</div>
+<!-- Interactive Map Pins Container -->
+<div class="absolute inset-0 pointer-events-auto" id="map-pins-container">
+          <div onclick="openPlaceDetailSheet('place-omotesando')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" style="top: 34%; left: 46%">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-terracotta text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                ☕️
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 bg-terracotta rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">Omotesando Koffee</p>
+            </div>
+          </div>
+        
+          <div onclick="openPlaceDetailSheet('place-trattoria')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" style="top: 56%; left: 28%">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-goldenrod text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                🍝
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 bg-goldenrod rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">Trattoria Da Enzo</p>
+            </div>
+          </div>
+        
+          <div onclick="openPlaceDetailSheet('place-beniya')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" style="top: 68%; left: 72%">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-terracotta text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                🏨
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 bg-terracotta rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">Beniya Mukayu Ryokan</p>
+            </div>
+          </div>
+        
+          <div onclick="openPlaceDetailSheet('place-ginza-dover')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" style="top: 22%; left: 38%">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-terracotta text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                🛍️
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 bg-terracotta rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">Dover Street Market Ginza</p>
+            </div>
+          </div>
+        
+          <div onclick="openPlaceDetailSheet('place-rosascioli')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" style="top: 62%; left: 34%">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-sage text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                ✓
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 bg-sage rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">Roscioli Salumeria</p>
+            </div>
+          </div>
+        
+          <div onclick="openPlaceDetailSheet('place-aman')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" style="top: 20%; left: 60%">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full bg-sage text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                ✓
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 bg-sage rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">Aman Tokyo Otemachi</p>
+            </div>
+          </div>
+        </div>
+<!-- Horizontal Bottom Carousel (Floating above dock) -->
+<div class="absolute bottom-24 left-0 right-0 z-20 overflow-x-auto px-4 flex space-x-3 pb-2 pt-1">
+<div class="flex space-x-3" id="map-carousel-cards">
+        <div onclick="openPlaceDetailSheet('place-omotesando')" class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              ☕️ Cafe
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/75 text-white rounded text-[8px] font-mono">
+              Inbox
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">Omotesando Koffee</h4>
+          <p class="text-[9px] text-stone-500 truncate">Tokyo • 1.2km away</p>
+        </div>
+      
+        <div onclick="openPlaceDetailSheet('place-trattoria')" class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjTQuPHEhNeRAKB1AUWSDJhMWHnH_J2u4_2VnhJ8AnNVGhDP5AHWu0DnyyXwA3-fXp600Wi4nCsNeqvi_iyyI5k780ldWaufxu32OgtJGLDARM2ojbCxRQrwQWqTYDW1HZM1icMzkzd6FohB0PizM7cftHTrRgIwP5FgeGkclC08rtUMVyr9vik_t7WKXAjQg8WD8AZP7yS7vZezIPp7cRWFwzAk1Tqh-ZkLo6SsqH" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              🍝 Food
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/75 text-white rounded text-[8px] font-mono">
+              Inbox
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">Trattoria Da Enzo</h4>
+          <p class="text-[9px] text-stone-500 truncate">Rome • Central Rome</p>
+        </div>
+      
+        <div onclick="openPlaceDetailSheet('place-beniya')" class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTihjSU3tJ7BAp0Df2A21zhIiSBcQKKKrw7rSXYcPZXRExA7KFCtpDSgcubC7ic2RXkolcD8qMv_YIvlNEFg2nYhe0QaF6qmsVpUMXuV51Vbvh2dmY2RUxyDfd-hVJzA1o70qAP99JcwrqGeIS2xPGsAmf5-uGCu-4x1SIfaBlqzCPETb5_QCs00zyaoRJa4S72p20Al-pRIvgsLK52-NZ0_NwUaiOrytRxpnDkMlF" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              🏨 Stay
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/75 text-white rounded text-[8px] font-mono">
+              Inbox
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">Beniya Mukayu Ryokan</h4>
+          <p class="text-[9px] text-stone-500 truncate">Ishikawa • Onsen District</p>
+        </div>
+      
+        <div onclick="openPlaceDetailSheet('place-ginza-dover')" class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              🛍️ Shopping
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/75 text-white rounded text-[8px] font-mono">
+              To-Do
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">Dover Street Market Ginza</h4>
+          <p class="text-[9px] text-stone-500 truncate">Tokyo • Ginza District</p>
+        </div>
+      
+        <div onclick="openPlaceDetailSheet('place-rosascioli')" class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjTQuPHEhNeRAKB1AUWSDJhMWHnH_J2u4_2VnhJ8AnNVGhDP5AHWu0DnyyXwA3-fXp600Wi4nCsNeqvi_iyyI5k780ldWaufxu32OgtJGLDARM2ojbCxRQrwQWqTYDW1HZM1icMzkzd6FohB0PizM7cftHTrRgIwP5FgeGkclC08rtUMVyr9vik_t7WKXAjQg8WD8AZP7yS7vZezIPp7cRWFwzAk1Tqh-ZkLo6SsqH" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              🍝 Food
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-sage text-white rounded text-[8px] font-mono">
+              Visited ✓
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">Roscioli Salumeria</h4>
+          <p class="text-[9px] text-stone-500 truncate">Rome • Campo de Fiori</p>
+        </div>
+      
+        <div onclick="openPlaceDetailSheet('place-aman')" class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTihjSU3tJ7BAp0Df2A21zhIiSBcQKKKrw7rSXYcPZXRExA7KFCtpDSgcubC7ic2RXkolcD8qMv_YIvlNEFg2nYhe0QaF6qmsVpUMXuV51Vbvh2dmY2RUxyDfd-hVJzA1o70qAP99JcwrqGeIS2xPGsAmf5-uGCu-4x1SIfaBlqzCPETb5_QCs00zyaoRJa4S72p20Al-pRIvgsLK52-NZ0_NwUaiOrytRxpnDkMlF" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              🏨 Stay
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-sage text-white rounded text-[8px] font-mono">
+              Visited ✓
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">Aman Tokyo Otemachi</h4>
+          <p class="text-[9px] text-stone-500 truncate">Tokyo • Otemachi District</p>
+        </div>
+      </div>
+</div>
+</div>
+</section>
+<!-- ==============================================
+     VIEW 6: CURATOR PROFILE (TAB: PROFILE)
+     ============================================== -->
+<section class="absolute inset-0 z-10 flex flex-col bg-alabaster overflow-hidden hidden" id="view-profile">
+<!-- Profile Header -->
+<div class="px-5 pt-3 pb-3 border-b border-bordercard bg-white/95 sticky top-0 z-20">
+<span class="text-[10px] font-mono font-bold tracking-widest text-stone-500 uppercase">Archivist Profile</span>
+<h1 class="text-2xl sm:text-3xl font-serif font-bold text-ink tracking-tight mt-0.5">Curator Settings</h1>
+</div>
+<div class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-28">
+<!-- Curator Card -->
+<div class="bg-white border border-bordercard rounded-lg p-4 shadow-tactile flex items-center space-x-3.5">
+<div class="w-14 h-14 rounded-full border-2 border-terracotta bg-terracotta text-white flex items-center justify-center font-serif text-lg font-bold shrink-0 shadow-tactile">
+  AK
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center space-x-1.5">
+<h2 class="text-base font-serif font-bold text-ink truncate">Aki Kuroda</h2>
+<span class="material-symbols-outlined text-xs text-sage font-bold">verified</span>
+</div>
+<p class="text-[11px] text-stone-500 font-mono">Tokyo &amp; Milan Archival Edition</p>
+<span class="inline-block mt-1 text-[9px] font-mono px-2 py-0.5 bg-stone-100 rounded text-stone-600 font-semibold">
+  Member since 2026
+</span>
+</div>
+</div>
+<!-- Stats Bento Box -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-white border border-bordercard rounded-lg p-3.5 shadow-tactile flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-terracotta text-lg">bookmark</span>
+<span class="text-[10px] font-mono text-stone-400">TOTAL</span>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-serif font-bold text-ink" id="profile-total-places">45</div>
+<p class="text-[10px] text-stone-500 font-mono">Places Saved</p>
+</div>
+</div>
+<div class="bg-white border border-bordercard rounded-lg p-3.5 shadow-tactile flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-sage text-lg">check_circle</span>
+<span class="text-[10px] font-mono text-stone-400">VISITED</span>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-serif font-bold text-sage-dark" id="profile-visited-places">12</div>
+<p class="text-[10px] text-stone-500 font-mono">Places Explored</p>
+</div>
+</div>
+</div>
+<!-- Settings List Inset Card -->
+<div class="bg-white border border-bordercard rounded-lg shadow-tactile overflow-hidden divide-y divide-bordercard">
+<!-- Toggle Row -->
+<div class="p-3.5 flex items-center justify-between">
+<div class="flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-stone-500 text-lg">notifications</span>
+<div>
+<p class="text-xs font-semibold text-ink">Notification Preferences</p>
+<p class="text-[10px] text-stone-500">Trip reminders and nearby saved alerts</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="notif-toggle" onchange="toggleNotifications(this)" type="checkbox">
+<div class="w-9 h-5 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sage"></div>
+</label>
+</div>
+<!-- Extensions Row -->
+<div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-stone-50" onclick="showToast('Social Archiver Extension v2.4 Active', 'info')">
+<div class="flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-stone-500 text-lg">extension</span>
+<div>
+<p class="text-xs font-semibold text-ink">Manage Integrations (TikTok/IG)</p>
+<p class="text-[10px] text-stone-500">Auto-sync saved travel reels</p>
+</div>
+</div>
+<span class="text-[10px] font-mono font-bold bg-sage-light text-sage-dark px-2 py-0.5 rounded">Active</span>
+</div>
+<!-- Export Row -->
+<div class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-stone-50" onclick="exportPlacesData()">
+<div class="flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-stone-500 text-lg">ios_share</span>
+<div>
+<p class="text-xs font-semibold text-ink">Export Places Data (.CSV / Notion)</p>
+<p class="text-[10px] text-stone-500">Sync with Apple Maps, Notion &amp; CSV</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-stone-400 text-sm">chevron_right</span>
+</div>
+</div>
+<!-- Destructive Sign Out Card -->
+<div class="bg-white border border-bordercard rounded-lg shadow-tactile overflow-hidden">
+<button class="w-full p-3.5 text-left flex items-center justify-between hover:bg-red-50/50 transition-colors group" onclick="performSignOut()">
+<div class="flex items-center space-x-2.5">
+<span class="material-symbols-outlined text-red-500 text-lg group-hover:scale-110 transition-transform">logout</span>
+<span class="text-xs font-semibold text-red-600">Sign Out</span>
+</div>
+<span class="text-[10px] font-mono text-stone-400">Exit Session</span>
+</button>
+</div>
+</div>
+</section>
+<!-- ==============================================
+     VIEW 4: PLACE DETAIL & INTERACTIONS (FULL SCREEN SHEET)
+     ============================================== -->
+<section class="hidden absolute inset-0 z-30 flex flex-col bg-alabaster transition-all duration-300 translate-y-full overflow-hidden" id="view-detail">
+<!-- Detail Header -->
+<div class="px-4 py-3 bg-white border-b border-bordercard flex items-center justify-between sticky top-0 z-20 transition-colors" id="detail-header-bar">
+<button class="flex items-center space-x-1 text-ink hover:text-terracotta active:scale-95 transition-all" onclick="closePlaceDetailSheet()">
+<span class="material-symbols-outlined text-lg">arrow_back</span>
+<span class="text-xs font-semibold">Back</span>
+</button>
+<h2 class="font-serif font-bold text-base text-ink truncate max-w-[190px] text-center" id="detail-nav-title">
+  Place Title
+</h2>
+<button class="w-7 h-7 rounded-full flex items-center justify-center text-stone-600 hover:text-ink hover:bg-alabaster" onclick="toggleShareCurrentPlace()">
+<span class="material-symbols-outlined text-base">more_horiz</span>
+</button>
+</div>
+<!-- Detail Scrollable Body -->
+<div class="flex-1 overflow-y-auto px-4 py-3 space-y-3 pb-24">
+<!-- Hero 4:3 Image -->
+<div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden border border-bordercard bg-stone-100 shadow-tactile">
+<img alt="Place detail" class="w-full h-full object-cover" id="detail-hero-img" src="https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo">
+<div class="absolute bottom-2 left-2 flex items-center space-x-1.5">
+<span class="px-2 py-0.5 bg-white/95 border border-bordercard rounded-md text-[10px] font-mono font-bold text-ink shadow-tactile" id="detail-category-chip">
+  ☕️ Cafe
+</span>
+<span class="px-2 py-0.5 bg-black/75 rounded-md text-[10px] font-mono text-white" id="detail-location-pill">
+  📍 1.2km away
+</span>
+</div>
+</div>
+<!-- Actionable Chips Row -->
+<div class="flex items-center space-x-2 overflow-x-auto pb-0.5">
+<!-- Add to Map Toggle -->
+<button class="px-3 py-1.5 bg-white border border-bordercard rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 hover:border-ink transition-colors shrink-0" id="chip-map-toggle" onclick="toggleDetailMapStatus()">
+<span class="material-symbols-outlined text-[15px] text-terracotta">location_on</span>
+<span id="chip-map-text">📍 View on Map</span>
+</button>
+<!-- Set Reminder -->
+<button class="px-3 py-1.5 bg-white border border-bordercard rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 hover:border-goldenrod transition-colors shrink-0" id="chip-reminder-toggle" onclick="openReminderHalfModal()">
+<span class="material-symbols-outlined text-[15px] text-goldenrod">calendar_month</span>
+<span id="chip-reminder-text">🗓 Set Reminder</span>
+</button>
+<!-- Mark Visited -->
+<button class="px-3 py-1.5 bg-white border border-bordercard rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 hover:border-sage transition-colors shrink-0" id="chip-visited-toggle" onclick="toggleDetailVisitedStatus()">
+<span class="material-symbols-outlined text-[15px] text-sage">check_circle</span>
+<span id="chip-visited-text">✅ Mark Visited</span>
+</button>
+</div>
+<!-- AI Metadata Block -->
+<div class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile space-y-2">
+<div class="flex items-start justify-between">
+<div>
+<p class="text-[9px] uppercase font-mono font-bold text-stone-400 tracking-wider">AI Extracted Coordinates &amp; Area</p>
+<p class="text-xs font-medium text-ink mt-0.5" id="detail-address-text">Address text</p>
+</div>
+<button class="text-[10px] text-terracotta font-mono font-bold hover:underline shrink-0" onclick="showToast('GPS coordinates copied', 'info')">Copy GPS</button>
+</div>
+<div class="pt-2 border-t border-bordercard/80 flex items-center justify-between text-[11px] text-stone-600">
+<span id="detail-ai-tag-confidence">Category: <strong class="text-ink font-semibold">☕️ Cafe</strong> • Confidence 98%</span>
+<span class="text-sage-dark bg-sage-light px-2 py-0.5 rounded font-mono text-[9px] font-bold">Auto-Classified ✨</span>
+</div>
+</div>
+<!-- Ruled Archival Notepad -->
+<div>
+<div class="flex items-center justify-between mb-1 px-1">
+<label class="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500">Curator Journal &amp; Transcript</label>
+<span class="text-[9px] font-mono text-stone-400">Tactile Entry</span>
+</div>
+<div class="border border-bordercard rounded-lg p-3 shadow-tactile bg-white">
+<textarea class="w-full ruled-paper text-xs text-ink font-sans focus:outline-none resize-none border-none leading-7" id="detail-notes-area" oninput="saveCurrentNote(this.value)" placeholder="Add taste impressions, table reservation or order details..." rows="4"></textarea>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="space-y-2 pt-1">
+<button class="w-full py-3 bg-terracotta hover:bg-terracotta-dark text-white rounded-lg font-semibold text-xs shadow-tactile flex items-center justify-center space-x-2 transition-transform active:translate-y-0.5" onclick="openOriginalReelVideo()">
+<span class="material-symbols-outlined text-base">smart_display</span>
+<span>Open Original Reel ↗</span>
+</button>
+<button class="w-full py-2.5 bg-white border border-bordercard text-ink rounded-lg font-semibold text-xs shadow-tactile flex items-center justify-center space-x-1.5 hover:bg-stone-50" onclick="toggleShareCurrentPlace()">
+<span class="material-symbols-outlined text-base">ios_share</span>
+<span>Share Place Journal</span>
+</button>
+</div>
+</div>
+</section>
+<!-- ==============================================
+     REMINDER HALF-SHEET MODAL
+     ============================================== -->
+<div class="hidden absolute inset-0 z-50 bg-black/40 flex flex-col justify-end transition-opacity duration-300" id="reminder-modal">
+<div class="bg-white border-t border-bordercard rounded-t-2xl p-4 shadow-2xl space-y-3.5">
+<div class="flex items-center justify-between pb-2 border-b border-bordercard">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-goldenrod text-lg">calendar_month</span>
+<h4 class="font-serif font-bold text-base text-ink">Set Visit Reminder</h4>
+</div>
+<button class="w-6 h-6 rounded-full bg-alabaster text-stone-500 text-xs font-bold border border-bordercard" onclick="closeReminderHalfModal()">✕</button>
+</div>
+<p class="text-xs text-stone-600">Select when you want ReelSaver to ping your itinerary:</p>
+<!-- Quick Date Options -->
+<div class="grid grid-cols-3 gap-2 text-center text-xs">
+<button class="reminder-date-opt p-2 rounded-lg border border-goldenrod bg-goldenrod-light font-medium focus:border-goldenrod focus:bg-goldenrod-light transition-all" id="rem-opt-sat" onclick="selectReminderDate('Going this Saturday, 11:00 AM', 'Sat', this)">
+<div class="font-bold text-ink">This Sat</div>
+<div class="text-[10px] text-stone-500">11:00 AM</div>
+</button>
+<button class="reminder-date-opt p-2 rounded-lg border border-bordercard bg-alabaster font-medium hover:border-goldenrod focus:border-goldenrod focus:bg-goldenrod-light transition-all" id="rem-opt-fri" onclick="selectReminderDate('Next Friday, 7:30 PM', 'Fri', this)">
+<div class="font-bold text-ink">Next Fri</div>
+<div class="text-[10px] text-stone-500">7:30 PM</div>
+</button>
+<button class="reminder-date-opt p-2 rounded-lg border border-bordercard bg-alabaster font-medium hover:border-goldenrod focus:border-goldenrod focus:bg-goldenrod-light transition-all" id="rem-opt-wkd" onclick="selectReminderDate('Reservation at 7:30 PM', 'Wkd', this)">
+<div class="font-bold text-ink">Dinner</div>
+<div class="text-[10px] text-stone-500">7:30 PM</div>
+</button>
+</div>
+<div class="pt-2">
+<button class="w-full py-2.5 bg-goldenrod text-white font-semibold text-xs rounded-lg shadow-tactile active:translate-y-0.5" onclick="confirmReminderSelection()">
+  Confirm Reminder
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ==============================================
+     THE FLOATING TACTILE DOCK
+     Pill-shaped dock positioned 24px above bottom (bottom-6)
+     4 Tabs: [AI Inbox], [Tracker], [Map], [Profile]
+     ============================================== -->
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white border border-bordercard shadow-dock rounded-full px-2 py-1.5 flex items-center space-x-1 transition-all duration-300" id="main-tactile-dock">
+<!-- Dock Tab 1: AI Inbox -->
+<button class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-terracotta text-white shadow-tactile transition-all" id="dock-tab-inbox" onclick="switchMainDockTab('inbox')" fdprocessedid="spgp1a">
+<span class="material-symbols-outlined text-[17px]">inbox</span>
+<span>Home</span>
+<span class="ml-0.5 bg-white text-terracotta text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full" id="dock-inbox-pill">3</span>
+</button>
+<!-- Dock Tab 2: Tracker -->
+<button class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink hover:text-terracotta transition-all" id="dock-tab-tracker" onclick="switchMainDockTab('tracker')" fdprocessedid="qgpgr">
+<span class="material-symbols-outlined text-[17px]">check_box</span>
+<span>Tracker</span>
+<span class="w-1.5 h-1.5 rounded-full bg-sage" id="dock-tracker-dot"></span>
+</button>
+<!-- Dock Tab 3: Map -->
+<button class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink hover:text-terracotta transition-all" id="dock-tab-map" onclick="switchMainDockTab('map')" fdprocessedid="xr66wo">
+<span class="material-symbols-outlined text-[17px]">map</span>
+<span>Map</span>
+</button>
+<!-- Dock Tab 4: Profile -->
+<button class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink hover:text-terracotta transition-all" id="dock-tab-profile" onclick="switchMainDockTab('profile')" fdprocessedid="14ed2m">
+<span class="material-symbols-outlined text-[17px]">person</span>
+<span>Profile</span>
+</button>
+</div>
+<!-- iOS Home Indicator Pill -->
+<div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-32 h-1 bg-stone-300 rounded-full z-50 pointer-events-none"></div>
+</main>
+<!-- Footnote -->
+
+<!-- ==============================================
+     DATA & APPLICATION STATE LOGIC
+     ============================================== -->
+<script>
+    // Authentic App Places Store using requested images and AI categories
+    const INITIAL_PLACES = [
+      {
+        id: 'place-omotesando',
+        title: 'Omotesando Koffee',
+        category: '☕️ Cafe',
+        city: 'Tokyo',
+        address: '4-15-3 Jingumae, Shibuya-ku, Tokyo, Japan',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo',
+        distance: '1.2km away',
+        source: 'Saved from Instagram Reel',
+        confidence: '98%',
+        notes: 'Reel highlight: Order the iced Baileys cappuccino and house-baked kashi cube. Best visited on weekday mornings around 10:00 AM before lines form along the quiet Omotesando backalley.',
+        status: 'inbox', // 'inbox', 'todo', 'visited'
+        hasReminder: false,
+        reminderLabel: '',
+        onMap: true,
+        rating: '4.9 ★',
+        mapCoords: { top: '34%', left: '46%' }
+      },
+      {
+        id: 'place-trattoria',
+        title: 'Trattoria Da Enzo',
+        category: '🍝 Food',
+        city: 'Rome',
+        address: 'Via dei Vascellari 29, Trastevere, Rome, Italy',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCjTQuPHEhNeRAKB1AUWSDJhMWHnH_J2u4_2VnhJ8AnNVGhDP5AHWu0DnyyXwA3-fXp600Wi4nCsNeqvi_iyyI5k780ldWaufxu32OgtJGLDARM2ojbCxRQrwQWqTYDW1HZM1icMzkzd6FohB0PizM7cftHTrRgIwP5FgeGkclC08rtUMVyr9vik_t7WKXAjQg8WD8AZP7yS7vZezIPp7cRWFwzAk1Tqh-ZkLo6SsqH',
+        distance: 'Central Rome',
+        source: 'Saved from Instagram Reel',
+        confidence: '96%',
+        notes: 'Handmade carbonara and carciofi alla giudia. Cash-only vibe with warm vintage brass cutlery and linen napkins. Get there 15 minutes before dinner opening at 19:30.',
+        status: 'inbox',
+        hasReminder: true,
+        reminderLabel: 'Going this Saturday',
+        onMap: true,
+        rating: '4.8 ★',
+        mapCoords: { top: '56%', left: '28%' }
+      },
+      {
+        id: 'place-beniya',
+        title: 'Beniya Mukayu Ryokan',
+        category: '🏨 Stay',
+        city: 'Ishikawa',
+        address: 'Yamashiro Onsen, Kaga, Ishikawa, Japan',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDTihjSU3tJ7BAp0Df2A21zhIiSBcQKKKrw7rSXYcPZXRExA7KFCtpDSgcubC7ic2RXkolcD8qMv_YIvlNEFg2nYhe0QaF6qmsVpUMXuV51Vbvh2dmY2RUxyDfd-hVJzA1o70qAP99JcwrqGeIS2xPGsAmf5-uGCu-4x1SIfaBlqzCPETb5_QCs00zyaoRJa4S72p20Al-pRIvgsLK52-NZ0_NwUaiOrytRxpnDkMlF',
+        distance: 'Onsen District',
+        source: 'Saved from Instagram Reel',
+        confidence: '99%',
+        notes: 'Quiet tatami sanctuary surrounded by red pine forest. Private open-air onsen bath overlooking Japanese moss garden. Kaiseki seasonal dinner served directly in-room.',
+        status: 'inbox',
+        hasReminder: false,
+        reminderLabel: '',
+        onMap: true,
+        rating: '5.0 ★',
+        mapCoords: { top: '68%', left: '72%' }
+      }
+    ];
+
+    // Seeded archived places representing user's 45 places collection
+    const SEEDED_ARCHIVED_PLACES = [
+      {
+        id: 'place-ginza-dover',
+        title: 'Dover Street Market Ginza',
+        category: '🛍️ Shopping',
+        city: 'Tokyo',
+        address: '6-9-5 Ginza, Chuo-ku, Tokyo',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo',
+        distance: 'Ginza District',
+        source: 'Saved from Instagram Reel',
+        confidence: '95%',
+        notes: 'Multi-level avant-garde fashion concept store curated by Rei Kawakubo.',
+        status: 'todo',
+        hasReminder: false,
+        reminderLabel: '',
+        onMap: true,
+        rating: '4.8 ★',
+        mapCoords: { top: '22%', left: '38%' }
+      },
+      {
+        id: 'place-rosascioli',
+        title: 'Roscioli Salumeria',
+        category: '🍝 Food',
+        city: 'Rome',
+        address: 'Via dei Giubbonari 21, Rome',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCjTQuPHEhNeRAKB1AUWSDJhMWHnH_J2u4_2VnhJ8AnNVGhDP5AHWu0DnyyXwA3-fXp600Wi4nCsNeqvi_iyyI5k780ldWaufxu32OgtJGLDARM2ojbCxRQrwQWqTYDW1HZM1icMzkzd6FohB0PizM7cftHTrRgIwP5FgeGkclC08rtUMVyr9vik_t7WKXAjQg8WD8AZP7yS7vZezIPp7cRWFwzAk1Tqh-ZkLo6SsqH',
+        distance: 'Campo de Fiori',
+        source: 'Saved from Instagram Reel',
+        confidence: '97%',
+        notes: 'Historic deli counter and restaurant with sublime burrata and cacio e pepe.',
+        status: 'visited',
+        hasReminder: false,
+        reminderLabel: '',
+        onMap: true,
+        rating: '4.9 ★',
+        mapCoords: { top: '62%', left: '34%' }
+      },
+      {
+        id: 'place-aman',
+        title: 'Aman Tokyo Otemachi',
+        category: '🏨 Stay',
+        city: 'Tokyo',
+        address: 'The Otemachi Tower, 1-5-6 Otemachi, Tokyo',
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDTihjSU3tJ7BAp0Df2A21zhIiSBcQKKKrw7rSXYcPZXRExA7KFCtpDSgcubC7ic2RXkolcD8qMv_YIvlNEFg2nYhe0QaF6qmsVpUMXuV51Vbvh2dmY2RUxyDfd-hVJzA1o70qAP99JcwrqGeIS2xPGsAmf5-uGCu-4x1SIfaBlqzCPETb5_QCs00zyaoRJa4S72p20Al-pRIvgsLK52-NZ0_NwUaiOrytRxpnDkMlF',
+        distance: 'Otemachi District',
+        source: 'Saved from Instagram Reel',
+        confidence: '99%',
+        notes: 'Monumental basalt lobby, paper lantern ceilings, tranquil sky sanctuary.',
+        status: 'visited',
+        hasReminder: false,
+        reminderLabel: '',
+        onMap: true,
+        rating: '5.0 ★',
+        mapCoords: { top: '20%', left: '60%' }
+      }
+    ];
+
+    let isAuthenticated = false;
+    let places = [];
+    let baseTotalCount = 45; // Reflects user requested 45 Places Saved
+    let baseVisitedCount = 12; // Reflects user requested 12 of 45 places visited
+    let currentView = 'auth';
+    let activeDockTab = 'inbox';
+    let activeTrackerSubTab = 'todo';
+    let activeTrackerCategory = 'all';
+    let activeMapFilter = 'all';
+    let selectedPlaceId = 'place-omotesando';
+    let selectedReminderBuffer = { label: 'Going this Saturday, 11:00 AM', short: 'Sat' };
+
+    function initAppState() {
+      places = [...JSON.parse(JSON.stringify(INITIAL_PLACES)), ...JSON.parse(JSON.stringify(SEEDED_ARCHIVED_PLACES))];
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAppState();
+      renderAllViews();
+    });
+
+    function renderAllViews() {
+      renderInbox();
+      renderTrackerList();
+      renderMapPinsAndCarousel();
+      updateCountersAndPills();
+    }
+
+    // ==============================================
+    // VIEW 1: AUTH LOGIC
+    // ==============================================
+    function performLogin() {
+      isAuthenticated = true;
+      currentView = 'inbox';
+      const splash = document.getElementById('view-splash');
+      const dock = document.getElementById('main-tactile-dock');
+
+      splash.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        dock.classList.remove('hidden');
+        switchMainDockTab('inbox');
+        showToast('Signed in as Aki Kuroda', 'success');
+      }, 250);
+    }
+
+    function performSignOut() {
+      isAuthenticated = false;
+      currentView = 'auth';
+      const splash = document.getElementById('view-splash');
+      const dock = document.getElementById('main-tactile-dock');
+
+      closePlaceDetailSheet();
+      hideAllMainViews();
+
+      dock.classList.add('hidden');
+      splash.classList.remove('hidden');
+      setTimeout(() => {
+        splash.classList.remove('opacity-0', 'pointer-events-none');
+      }, 20);
+
+      showToast('Signed out of ReelSaver', 'info');
+    }
+
+    function hideAllMainViews() {
+      document.getElementById('view-inbox').classList.add('hidden');
+      document.getElementById('view-tracker').classList.add('hidden');
+      document.getElementById('view-map').classList.add('hidden');
+      document.getElementById('view-profile').classList.add('hidden');
+    }
+
+    // ==============================================
+    // VIEW 2: AI INBOX (AUTO-CATEGORIZATION FEED)
+    // ==============================================
+    function renderInbox() {
+      const listContainer = document.getElementById('inbox-processed-items-list');
+      const inboxItems = places.filter(p => p.status === 'inbox');
+
+      if (inboxItems.length === 0) {
+        listContainer.innerHTML = `
+          <div class="text-center py-12 px-6 border border-dashed border-bordercard rounded-lg bg-white shadow-tactile">
+            <div class="w-12 h-12 rounded-full bg-sage-light text-sage-dark mx-auto flex items-center justify-center text-xl font-serif font-bold mb-3 shadow-tactile">
+              ✓
+            </div>
+            <h4 class="font-serif font-bold text-ink text-base">All reel saves categorized!</h4>
+            <p class="text-xs text-stone-500 mt-1 max-w-[220px] mx-auto">Items are organized in your Tracker ready for itinerary planning.</p>
+            <div class="flex items-center justify-center space-x-2 mt-3.5">
+              <button onclick="switchMainDockTab('tracker')" class="px-4 py-1.5 bg-terracotta text-white text-xs font-semibold rounded-lg shadow-tactile active:translate-y-0.5">
+                Go to Tracker →
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = inboxItems.map(p => `
+        <div id="inbox-item-${p.id}" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile transition-all duration-300">
+          <div class="flex space-x-3">
+            <div onclick="openPlaceDetailSheet('${p.id}')" class="w-20 h-20 rounded-lg overflow-hidden border border-bordercard shrink-0 bg-stone-100 cursor-pointer">
+              <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-1.5 text-[9px] font-mono text-stone-500 truncate">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>${p.source}</span>
+                  </div>
+                  <!-- Prominent AI Auto-Tag Pill -->
+                  <span class="px-2 py-0.5 bg-terracotta-light text-terracotta border border-terracotta/20 rounded-full text-[9px] font-mono font-bold shrink-0">
+                    ✨ ${p.category}
+                  </span>
+                </div>
+                <h3 onclick="openPlaceDetailSheet('${p.id}')" class="text-sm font-serif font-bold text-ink truncate mt-0.5 cursor-pointer hover:text-terracotta transition-colors">
+                  ${p.title}
+                </h3>
+                <p class="text-[10px] text-stone-500 truncate">${p.address}</p>
+              </div>
+
+              <!-- Segmented Pill Action: Keep in Tracker | Discard -->
+              <div class="inline-flex rounded-lg border border-bordercard p-0.5 bg-alabaster shadow-tactile mt-2 self-start">
+                <button onclick="keepInTracker('${p.id}', event)" class="px-2.5 py-1 text-[10px] font-semibold bg-white text-ink hover:text-terracotta rounded shadow-xs transition-colors flex items-center space-x-1">
+                  <span>Keep in Tracker</span>
+                  <span class="text-[10px] text-sage font-bold">✓</span>
+                </button>
+                <button onclick="discardInboxItem('${p.id}', event)" class="px-2.5 py-1 text-[10px] font-medium text-stone-400 hover:text-red-500 transition-colors">
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function keepInTracker(id, event) {
+      if (event) event.stopPropagation();
+      const place = places.find(p => p.id === id);
+      if (!place) return;
+
+      const card = document.getElementById(`inbox-item-${id}`);
+      if (card) {
+        card.style.transform = 'translateX(20px)';
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => {
+        place.status = 'todo';
+        showToast(`Added to Tracker under ${place.category}`, 'success');
+        renderAllViews();
+      }, 200);
+    }
+
+    function discardInboxItem(id, event) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(`inbox-item-${id}`);
+      if (card) {
+        card.style.transform = 'scale(0.9) opacity(0)';
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => {
+        places = places.filter(p => p.id !== id);
+        baseTotalCount = Math.max(0, baseTotalCount - 1);
+        showToast('Discarded save', 'info');
+        renderAllViews();
+      }, 200);
+    }
+
+    function simulateAIExtractionProcess() {
+      const progressBar = document.getElementById('ai-extract-progress');
+      if (progressBar) progressBar.style.width = '100%';
+
+      showToast('AI Analyzing video frames & extracting audio tags...', 'info');
+
+      setTimeout(() => {
+        const newDemoPlace = {
+          id: 'place-shimokita-' + Date.now(),
+          title: 'Bear Pond Espresso',
+          category: '☕️ Cafe',
+          city: 'Tokyo',
+          address: '2-36-12 Kitazawa, Setagaya-ku, Tokyo',
+          image: 'https://lh3.googleusercontent.com/aida/ALJJyrAL7qHd5GtUM87k9CqHlPkzSynPy0zNTn6TyW_--TD6X_JF2IgD9LiHWvYxWNEhiFA8g4C3kaI_o_Lun4ysyR-GCtRbx8S-8I9POZ090yz_AobFJS-EAyWCAamDpe8oJNXDXZDYadObPEh4xUDq6e1y85FqWeG0NSHbS3N8vqext-WcM2bYgCANg8uyFGz8mHv-Tc95G8kjF4IvhVyFNYcMUY7s21WCiaodNR8V2qo',
+          distance: 'Shimokitazawa',
+          source: 'Saved from Instagram Reel',
+          confidence: '99%',
+          notes: 'Famous Angel Stain espresso shot pulled before 1pm. Minimalist neighborhood coffee bar.',
+          status: 'inbox',
+          hasReminder: false,
+          reminderLabel: '',
+          onMap: true,
+          rating: '4.8 ★',
+          mapCoords: { top: '42%', left: '30%' }
+        };
+
+        places.unshift(newDemoPlace);
+        baseTotalCount++;
+        renderAllViews();
+        showToast('✨ Auto-Extracted Bear Pond Espresso (☕️ Cafe)!', 'success');
+        if (progressBar) progressBar.style.width = '35%';
+      }, 1000);
+    }
+
+    // ==============================================
+    // VIEW 3: PROGRESS TRACKER (ORGANIZED BY AUTO-CATEGORY)
+    // ==============================================
+    function filterTrackerCategory(cat) {
+      activeTrackerCategory = cat;
+      const catMap = {
+        'all': 'cat-filter-all',
+        '☕️ Cafe': 'cat-filter-cafe',
+        '🍝 Food': 'cat-filter-food',
+        '🏨 Stay': 'cat-filter-stay',
+        '🛍️ Shopping': 'cat-filter-shop'
+      };
+
+      Object.entries(catMap).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (k === cat) {
+          btn.className = "px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-terracotta text-white shadow-tactile whitespace-nowrap transition-colors";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-full text-[10px] font-mono font-medium bg-white border border-bordercard text-stone-600 hover:text-ink whitespace-nowrap transition-colors";
+        }
+      });
+
+      renderTrackerList();
+    }
+
+    function switchTrackerSubTab(tab) {
+      activeTrackerSubTab = tab;
+      
+      const tabs = ['todo', 'reminders', 'visited'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`subtab-${t}`);
+        if (t === tab) {
+          btn.className = "pb-2 font-bold text-ink border-b-2 border-terracotta flex items-center space-x-1.5 transition-colors";
+        } else {
+          btn.className = "pb-2 hover:text-ink text-stone-500 border-b-2 border-transparent flex items-center space-x-1.5 transition-colors";
+        }
+      });
+
+      renderTrackerList();
+    }
+
+    function renderTrackerList() {
+      const container = document.getElementById('tracker-subviews-container');
+
+      let filteredPlaces = places;
+      if (activeTrackerCategory !== 'all') {
+        filteredPlaces = filteredPlaces.filter(p => p.category === activeTrackerCategory);
+      }
+
+      if (activeTrackerSubTab === 'todo') {
+        const todoItems = filteredPlaces.filter(p => p.status === 'todo');
+        if (todoItems.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 px-4 border border-dashed border-bordercard rounded-lg bg-white">
+              <p class="text-xs text-stone-500">No pending To-Do items in this category.</p>
+              <button onclick="switchMainDockTab('inbox')" class="mt-2 text-xs text-terracotta font-semibold hover:underline">Check AI Inbox for incoming saves →</button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = todoItems.map(p => `
+          <div id="todo-row-${p.id}" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile flex items-center justify-between group transition-all duration-300">
+            <div class="flex items-center space-x-3 min-w-0">
+              <!-- Circular Empty Checkbox -->
+              <button id="todo-check-${p.id}" onclick="triggerCheckStrikethrough('${p.id}', event)" class="w-6 h-6 rounded-full border-2 border-stone-300 hover:border-sage flex items-center justify-center text-white transition-all active:scale-90 shrink-0">
+                <span class="material-symbols-outlined text-[14px] opacity-0 transition-opacity">check</span>
+              </button>
+              
+              <div onclick="openPlaceDetailSheet('${p.id}')" class="min-w-0 cursor-pointer">
+                <div class="flex items-center space-x-1.5">
+                  <span id="todo-title-${p.id}" class="text-xs font-serif font-bold text-ink truncate hover:text-terracotta transition-colors">${p.title}</span>
+                  <span class="text-[9px] font-mono px-1.5 py-0.2 bg-stone-100 rounded text-stone-700 font-semibold">${p.category}</span>
+                </div>
+                <p class="text-[10px] text-stone-500 truncate">${p.address}</p>
+              </div>
+            </div>
+
+            <div class="w-12 h-12 rounded-lg overflow-hidden border border-bordercard shrink-0 cursor-pointer" onclick="openPlaceDetailSheet('${p.id}')">
+              <img src="${p.image}" class="w-full h-full object-cover">
+            </div>
+          </div>
+        `).join('');
+
+      } else if (activeTrackerSubTab === 'reminders') {
+        const reminderItems = filteredPlaces.filter(p => p.hasReminder);
+        if (reminderItems.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 px-4 border border-dashed border-bordercard rounded-lg bg-white">
+              <span class="material-symbols-outlined text-goldenrod text-2xl">notifications_off</span>
+              <p class="text-xs text-stone-500 mt-1">No active reminders set in this category.</p>
+              <p class="text-[10px] text-stone-400">Open a place to schedule a visit date.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = reminderItems.map(p => `
+          <div onclick="openPlaceDetailSheet('${p.id}')" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile cursor-pointer hover:border-goldenrod transition-colors space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-1.5 text-goldenrod text-xs font-bold font-mono">
+                <span class="material-symbols-outlined text-sm">notifications_active</span>
+                <span>${p.reminderLabel || 'Going this Saturday'}</span>
+              </div>
+              <span class="text-[9px] font-mono bg-goldenrod-light text-goldenrod px-2 py-0.5 rounded font-bold">${p.category}</span>
+            </div>
+
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 rounded-lg overflow-hidden border border-bordercard shrink-0">
+                <img src="${p.image}" class="w-full h-full object-cover">
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-1.5">
+                  <h4 class="font-serif font-bold text-sm text-ink truncate">${p.title}</h4>
+                </div>
+                <p class="text-[10px] text-stone-500 truncate">${p.notes}</p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+      } else if (activeTrackerSubTab === 'visited') {
+        const visitedItems = filteredPlaces.filter(p => p.status === 'visited');
+        if (visitedItems.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 px-4 border border-dashed border-bordercard rounded-lg bg-white">
+              <p class="text-xs text-stone-500">No places marked visited yet in this category.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = visitedItems.map(p => `
+          <div onclick="openPlaceDetailSheet('${p.id}')" class="bg-white border border-bordercard rounded-lg p-3 shadow-tactile cursor-pointer hover:border-sage transition-colors space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 bg-sage-light text-sage-dark rounded text-[10px] font-mono font-bold flex items-center space-x-1">
+                <span>Visited ✓</span>
+              </span>
+              <span class="text-[9px] font-mono text-stone-500 font-semibold">${p.category}</span>
+            </div>
+
+            <div class="flex items-center space-x-3 pt-1">
+              <div class="w-12 h-12 rounded-lg overflow-hidden border border-bordercard shrink-0">
+                <img src="${p.image}" class="w-full h-full object-cover">
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center space-x-1.5">
+                  <h4 class="font-serif font-bold text-sm text-ink truncate">${p.title}</h4>
+                </div>
+                <p class="text-[10px] text-stone-500 truncate">${p.address}</p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function triggerCheckStrikethrough(id, event) {
+      if (event) event.stopPropagation();
+      const place = places.find(p => p.id === id);
+      if (!place) return;
+
+      const titleEl = document.getElementById(`todo-title-${id}`);
+      const checkBtn = document.getElementById(`todo-check-${id}`);
+      
+      if (titleEl) titleEl.classList.add('strike-text');
+      if (checkBtn) {
+        checkBtn.classList.remove('border-stone-300');
+        checkBtn.classList.add('bg-sage', 'border-sage');
+        const icon = checkBtn.querySelector('span');
+        if (icon) icon.classList.remove('opacity-0');
+      }
+
+      setTimeout(() => {
+        place.status = 'visited';
+        baseVisitedCount++;
+        showToast(`Checked Off ✓ : ${place.title}`, 'success');
+        renderAllViews();
+      }, 350);
+    }
+
+    // ==============================================
+    // VIEW 5: MAP & ARCHITECTURAL GRID LOGIC
+    // ==============================================
+    function filterMapSelection(filter) {
+      activeMapFilter = filter;
+      ['all', 'todo', 'visited'].forEach(f => {
+        const btn = document.getElementById(`map-pill-${f}`);
+        if (f === filter) {
+          btn.className = "px-3 py-0.5 rounded-full bg-terracotta text-white font-semibold shadow-tactile";
+        } else {
+          btn.className = "px-3 py-0.5 rounded-full bg-alabaster border border-bordercard text-stone-600 hover:text-ink";
+        }
+      });
+      renderMapPinsAndCarousel();
+    }
+
+    function renderMapPinsAndCarousel() {
+      const pinsContainer = document.getElementById('map-pins-container');
+      const carouselContainer = document.getElementById('map-carousel-cards');
+
+      let visiblePlaces = places.filter(p => p.onMap);
+      if (activeMapFilter === 'todo') {
+        visiblePlaces = visiblePlaces.filter(p => p.status === 'todo');
+      } else if (activeMapFilter === 'visited') {
+        visiblePlaces = visiblePlaces.filter(p => p.status === 'visited');
+      }
+
+      // Render Pins
+      pinsContainer.innerHTML = visiblePlaces.map(p => {
+        let pinBg = 'bg-terracotta';
+        if (p.status === 'visited') {
+          pinBg = 'bg-sage';
+        } else if (p.hasReminder) {
+          pinBg = 'bg-goldenrod';
+        }
+
+        let icon = '☕️';
+        if (p.status === 'visited') icon = '✓';
+        else if (p.category.includes('Food')) icon = '🍝';
+        else if (p.category.includes('Stay')) icon = '🏨';
+        else if (p.category.includes('Shop')) icon = '🛍️';
+
+        return `
+          <div onclick="openPlaceDetailSheet('${p.id}')" 
+               class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 group" 
+               style="top: ${p.mapCoords.top}; left: ${p.mapCoords.left}">
+            <div class="relative flex items-center justify-center">
+              <div class="w-9 h-9 rounded-full ${pinBg} text-white flex items-center justify-center font-bold text-xs shadow-tactile-lg border-2 border-white transform transition-transform group-hover:scale-110 active:scale-95">
+                ${icon}
+              </div>
+              <div class="absolute -bottom-1 w-2 h-2 ${pinBg} rotate-45 border-r border-b border-white"></div>
+            </div>
+            <div class="absolute top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded-lg border border-bordercard shadow-tactile whitespace-nowrap">
+              <p class="text-[9px] font-serif font-bold text-ink">${p.title}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Carousel
+      carouselContainer.innerHTML = visiblePlaces.map(p => `
+        <div onclick="openPlaceDetailSheet('${p.id}')" 
+             class="min-w-[190px] max-w-[190px] bg-white border border-bordercard rounded-lg p-2.5 shadow-tactile cursor-pointer hover:border-terracotta transition-colors shrink-0">
+          <div class="relative w-full h-20 rounded-lg overflow-hidden border border-bordercard bg-stone-100">
+            <img src="${p.image}" class="w-full h-full object-cover">
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-white/95 rounded text-[8px] font-bold text-ink border border-bordercard">
+              ${p.category}
+            </span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 ${p.status === 'visited' ? 'bg-sage text-white' : 'bg-black/75 text-white'} rounded text-[8px] font-mono">
+              ${p.status === 'visited' ? 'Visited ✓' : (p.status === 'todo' ? 'To-Do' : 'Inbox')}
+            </span>
+          </div>
+          <h4 class="font-serif font-bold text-xs text-ink truncate mt-1.5">${p.title}</h4>
+          <p class="text-[9px] text-stone-500 truncate">${p.city} • ${p.distance}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==============================================
+    // VIEW 4: PLACE DETAIL SHEET & ACTIONS
+    // ==============================================
+    function openPlaceDetailSheet(id) {
+      selectedPlaceId = id;
+      currentView = 'detail';
+      const place = places.find(p => p.id === id);
+      if (!place) return;
+
+      document.getElementById('detail-nav-title').innerText = place.title;
+      document.getElementById('detail-hero-img').src = place.image;
+      document.getElementById('detail-category-chip').innerText = place.category;
+      document.getElementById('detail-location-pill').innerText = `📍 ${place.city} • ${place.distance}`;
+      document.getElementById('detail-address-text').innerText = place.address;
+      document.getElementById('detail-notes-area').value = place.notes;
+      document.getElementById('detail-ai-tag-confidence').innerHTML = `Category: <strong class="text-ink font-semibold">${place.category}</strong> • Confidence ${place.confidence || '98%'}`;
+
+      updateDetailChipStates(place);
+
+      const detailSheet = document.getElementById('view-detail');
+      detailSheet.classList.remove('hidden');
+      setTimeout(() => {
+        detailSheet.classList.remove('translate-y-full');
+      }, 10);
+    }
+
+    function closePlaceDetailSheet() {
+      currentView = activeDockTab;
+      const detailSheet = document.getElementById('view-detail');
+      detailSheet.classList.add('translate-y-full');
+      setTimeout(() => {
+        detailSheet.classList.add('hidden');
+      }, 300);
+    }
+
+    function updateDetailChipStates(place) {
+      const mapBtn = document.getElementById('chip-map-toggle');
+      const mapText = document.getElementById('chip-map-text');
+      const reminderBtn = document.getElementById('chip-reminder-toggle');
+      const reminderText = document.getElementById('chip-reminder-text');
+      const visitedBtn = document.getElementById('chip-visited-toggle');
+      const visitedText = document.getElementById('chip-visited-text');
+      const headerBar = document.getElementById('detail-header-bar');
+
+      // Map Chip
+      if (place.onMap) {
+        mapBtn.className = "px-3 py-1.5 bg-terracotta-light border border-terracotta/40 rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 text-terracotta shrink-0";
+        mapText.innerText = "📍 On Map ✓";
+      } else {
+        mapBtn.className = "px-3 py-1.5 bg-white border border-bordercard rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 text-stone-600 hover:border-ink shrink-0";
+        mapText.innerText = "📍 View on Map";
+      }
+
+      // Reminder Chip
+      if (place.hasReminder) {
+        reminderBtn.className = "px-3 py-1.5 bg-goldenrod-light border border-goldenrod/50 rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 text-goldenrod shrink-0";
+        reminderText.innerText = "🗓 Reminder Set ✓";
+      } else {
+        reminderBtn.className = "px-3 py-1.5 bg-white border border-bordercard rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 text-stone-600 hover:border-goldenrod shrink-0";
+        reminderText.innerText = "🗓 Set Reminder";
+      }
+
+      // Visited Chip & Soft Green Header
+      if (place.status === 'visited') {
+        visitedBtn.className = "px-3 py-1.5 bg-sage-light border border-sage/60 rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 text-sage-dark shrink-0";
+        visitedText.innerText = "✅ Visited ✓";
+        headerBar.classList.add('bg-sage-light');
+      } else {
+        visitedBtn.className = "px-3 py-1.5 bg-white border border-bordercard rounded-lg text-xs font-semibold shadow-tactile flex items-center space-x-1 text-stone-600 hover:border-sage shrink-0";
+        visitedText.innerText = "✅ Mark Visited";
+        headerBar.classList.remove('bg-sage-light');
+      }
+    }
+
+    function toggleDetailMapStatus() {
+      const place = places.find(p => p.id === selectedPlaceId);
+      if (!place) return;
+      place.onMap = !place.onMap;
+      updateDetailChipStates(place);
+      renderAllViews();
+      showToast(place.onMap ? 'Added to Curated Map' : 'Removed from Map', 'info');
+    }
+
+    function toggleDetailVisitedStatus() {
+      const place = places.find(p => p.id === selectedPlaceId);
+      if (!place) return;
+      if (place.status === 'visited') {
+        place.status = 'todo';
+        baseVisitedCount = Math.max(0, baseVisitedCount - 1);
+        showToast('Moved back to To-Do', 'info');
+      } else {
+        place.status = 'visited';
+        baseVisitedCount++;
+        showToast('Marked Visited ✓', 'success');
+      }
+      updateDetailChipStates(place);
+      renderAllViews();
+    }
+
+    function saveCurrentNote(value) {
+      const place = places.find(p => p.id === selectedPlaceId);
+      if (place) place.notes = value;
+    }
+
+    // Reminder Half-Sheet Modal Logic
+    function openReminderHalfModal() {
+      document.getElementById('reminder-modal').classList.remove('hidden');
+    }
+
+    function closeReminderHalfModal() {
+      document.getElementById('reminder-modal').classList.add('hidden');
+    }
+
+    function selectReminderDate(label, short, btnEl) {
+      selectedReminderBuffer = { label, short };
+      document.querySelectorAll('.reminder-date-opt').forEach(b => {
+        b.className = "reminder-date-opt p-2 rounded-lg border border-bordercard bg-alabaster font-medium hover:border-goldenrod focus:border-goldenrod focus:bg-goldenrod-light transition-all";
+      });
+      if (btnEl) {
+        btnEl.className = "reminder-date-opt p-2 rounded-lg border border-goldenrod bg-goldenrod-light font-medium focus:border-goldenrod focus:bg-goldenrod-light transition-all";
+      }
+    }
+
+    function confirmReminderSelection() {
+      const place = places.find(p => p.id === selectedPlaceId);
+      if (!place) return;
+
+      place.hasReminder = true;
+      place.reminderLabel = selectedReminderBuffer.label;
+      closeReminderHalfModal();
+      updateDetailChipStates(place);
+      renderAllViews();
+      showToast(`Reminder Scheduled: ${selectedReminderBuffer.label}`, 'info');
+    }
+
+    function openOriginalReelVideo() {
+      showToast('Opening original video file...', 'info');
+      setTimeout(() => {
+        switchToNativeReelModal();
+      }, 300);
+    }
+
+    function toggleShareCurrentPlace() {
+      showToast('Archival journal link copied to clipboard', 'info');
+    }
+
+    // ==============================================
+    // VIEW 6: PROFILE LOGIC
+    // ==============================================
+    function toggleNotifications(el) {
+      showToast(el.checked ? 'Notifications Enabled' : 'Notifications Muted', 'info');
+    }
+
+    function exportPlacesData() {
+      showToast('Exported curated places to .CSV & Notion format', 'success');
+    }
+
+    // ==============================================
+    // MAIN FLOATING DOCK LOGIC
+    // ==============================================
+    function switchMainDockTab(tab) {
+      activeDockTab = tab;
+      currentView = tab;
+      closePlaceDetailSheet();
+
+      const viewInbox = document.getElementById('view-inbox');
+      const viewTracker = document.getElementById('view-tracker');
+      const viewMap = document.getElementById('view-map');
+      const viewProfile = document.getElementById('view-profile');
+
+      viewInbox.classList.add('hidden');
+      viewTracker.classList.add('hidden');
+      viewMap.classList.add('hidden');
+      viewProfile.classList.add('hidden');
+
+      // Reset Dock Buttons: Solid Terracotta rounded rectangle for active tab
+      ['inbox', 'tracker', 'map', 'profile'].forEach(t => {
+        const btn = document.getElementById(`dock-tab-${t}`);
+        if (t === tab) {
+          btn.className = "flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-terracotta text-white shadow-tactile transition-all";
+        } else {
+          btn.className = "flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink hover:text-terracotta transition-all";
+        }
+      });
+
+      if (tab === 'inbox') {
+        viewInbox.classList.remove('hidden');
+      } else if (tab === 'tracker') {
+        viewTracker.classList.remove('hidden');
+      } else if (tab === 'map') {
+        viewMap.classList.remove('hidden');
+      } else if (tab === 'profile') {
+        viewProfile.classList.remove('hidden');
+      }
+    }
+
+    // ==============================================
+    // SIMULATION SHARE SHEET MODAL
+    // ==============================================
+    function switchToNativeReelModal() {
+      document.getElementById('view-native-reel').classList.remove('hidden');
+    }
+
+    function closeNativeReelModal() {
+      document.getElementById('view-native-reel').classList.add('hidden');
+    }
+
+    function completeShareSheetImport() {
+      closeNativeReelModal();
+      showToast('Extracted place reel → Added to AI Inbox', 'success');
+      if (!isAuthenticated) {
+        performLogin();
+      } else {
+        switchMainDockTab('inbox');
+      }
+    }
+
+    // ==============================================
+    // TOAST NOTIFICATION UTILITY
+    // ==============================================
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast-notification');
+      const toastText = document.getElementById('toast-text');
+      const iconWrap = document.getElementById('toast-icon-wrap');
+
+      toastText.innerText = message;
+      if (type === 'success') {
+        iconWrap.className = "w-8 h-8 rounded-lg bg-sage text-white flex items-center justify-center font-serif text-sm font-bold shadow-tactile shrink-0";
+        iconWrap.innerText = "✓";
+      } else {
+        iconWrap.className = "w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center font-serif text-sm font-bold shadow-tactile shrink-0";
+        iconWrap.innerText = "R";
+      }
+
+      toast.classList.remove('-translate-y-28', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('-translate-y-28', 'opacity-0');
+      }, 2400);
+    }
+
+    function updateCountersAndPills() {
+      const inboxCount = places.filter(p => p.status === 'inbox').length;
+      const todoCount = places.filter(p => p.status === 'todo').length;
+      const reminderCount = places.filter(p => p.hasReminder).length;
+      const visitedCount = baseVisitedCount;
+      const totalCount = baseTotalCount;
+
+      // Badges
+      const inboxBadge = document.getElementById('inbox-pending-badge');
+      const dockInboxPill = document.getElementById('dock-inbox-pill');
+      if (inboxBadge) inboxBadge.innerText = `${inboxCount} Pending`;
+      if (dockInboxPill) dockInboxPill.innerText = inboxCount;
+
+      if (inboxBadge) {
+        if (inboxCount === 0) {
+          inboxBadge.className = "px-2.5 py-0.5 text-[11px] font-semibold bg-stone-400 text-white rounded-full shadow-tactile";
+        } else {
+          inboxBadge.className = "px-2.5 py-0.5 text-[11px] font-semibold bg-terracotta text-white rounded-full shadow-tactile";
+        }
+      }
+
+      // Progress Tracker
+      document.getElementById('tracker-stats-text').innerText = `${visitedCount} of ${totalCount} places visited`;
+      const pct = Math.round((visitedCount / totalCount) * 100);
+      document.getElementById('tracker-percentage').innerText = `${pct}% Complete`;
+      document.getElementById('tracker-progress-fill').style.width = `${pct}%`;
+
+      document.getElementById('todo-count-pill').innerText = todoCount;
+      document.getElementById('reminder-count-pill').innerText = reminderCount;
+      document.getElementById('visited-count-pill').innerText = visitedCount;
+
+      // Profile Bento Stats
+      const profTotal = document.getElementById('profile-total-places');
+      const profVisited = document.getElementById('profile-visited-places');
+      if (profTotal) profTotal.innerText = totalCount;
+      if (profVisited) profVisited.innerText = visitedCount;
+    }
+
+    function resetPrototypeState() {
+      initAppState();
+      baseTotalCount = 45;
+      baseVisitedCount = 12;
+      renderAllViews();
+      performLogin();
+      showToast('Prototype state reset to default demo', 'info');
+    }
+</script>
+
+
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span></body></html>
